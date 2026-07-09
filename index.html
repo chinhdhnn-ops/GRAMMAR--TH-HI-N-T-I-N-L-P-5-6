@@ -1,0 +1,2422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Present Simple Quest - Game học thì hiện tại đơn</title>
+  <style>
+    :root {
+      --bg1:#fff7db;
+      --bg2:#dff7ff;
+      --ink:#172554;
+      --muted:#64748b;
+      --primary:#2563eb;
+      --primary2:#7c3aed;
+      --good:#16a34a;
+      --bad:#dc2626;
+      --warn:#f59e0b;
+      --card:#ffffff;
+      --line:rgba(30,64,175,.15);
+      --shadow:0 18px 45px rgba(15, 23, 42, .16);
+      --round:24px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin:0; min-height:100%; font-family: "Segoe UI", Arial, sans-serif; color:var(--ink); }
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255,255,255,.95) 0 8%, transparent 9%),
+        radial-gradient(circle at 92% 20%, rgba(255,255,255,.7) 0 6%, transparent 7%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+    body::before {
+      content:"";
+      position:fixed; inset:0; pointer-events:none; opacity:.5;
+      background-image:
+        radial-gradient(circle, rgba(37,99,235,.22) 2px, transparent 3px),
+        radial-gradient(circle, rgba(245,158,11,.25) 2px, transparent 3px);
+      background-size: 52px 52px, 74px 74px;
+      background-position: 0 0, 20px 30px;
+    }
+    button, input, select { font: inherit; }
+    .app { max-width:1180px; margin:0 auto; padding:18px; position:relative; z-index:1; }
+    .topbar {
+      display:flex; align-items:center; justify-content:space-between; gap:14px;
+      background:rgba(255,255,255,.78); backdrop-filter: blur(12px);
+      border:1px solid rgba(255,255,255,.8);
+      border-radius:28px; padding:12px 14px; box-shadow:var(--shadow);
+      position:sticky; top:10px; z-index:20;
+    }
+    .brand { display:flex; align-items:center; gap:10px; min-width:260px; }
+    .logo {
+      width:48px; height:48px; display:grid; place-items:center; border-radius:16px;
+      background:linear-gradient(135deg,#f97316,#facc15); box-shadow:0 10px 24px rgba(249,115,22,.3);
+      font-size:28px;
+    }
+    .brand h1 { margin:0; font-size:20px; line-height:1.1; }
+    .brand small { color:var(--muted); font-weight:700; }
+    .nav { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+    .nav button, .ghost, .primary, .danger, .pillBtn {
+      border:0; cursor:pointer; border-radius:999px; font-weight:800;
+      padding:11px 15px; transition:.18s ease; box-shadow:0 8px 18px rgba(15,23,42,.08);
+    }
+    .nav button { background:#fff; color:var(--ink); border:1px solid var(--line); }
+    .nav button.active { color:#fff; background:linear-gradient(135deg,var(--primary),var(--primary2)); }
+    .nav button:hover, .ghost:hover, .primary:hover, .danger:hover, .pillBtn:hover { transform:translateY(-2px); }
+    .sideActions { display:flex; align-items:center; gap:8px; }
+    .highscore { background:#ecfeff; border:1px solid #bae6fd; color:#0369a1; border-radius:999px; padding:9px 12px; font-weight:900; white-space:nowrap; }
+    .ghost { background:#fff; border:1px solid var(--line); color:var(--ink); }
+    .primary { background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff; }
+    .danger { background:linear-gradient(135deg,#ef4444,#f97316); color:#fff; }
+    .screen { display:none; animation:fade .25s ease both; }
+    .screen.active { display:block; }
+    @keyframes fade { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+    .hero {
+      margin-top:22px; display:grid; grid-template-columns:1fr; gap:18px; align-items:stretch;
+      max-width:920px; margin-left:auto; margin-right:auto;
+    }
+    .card {
+      background:rgba(255,255,255,.92); border:1px solid rgba(255,255,255,.8);
+      border-radius:var(--round); box-shadow:var(--shadow); padding:22px;
+    }
+    .introCard { position:relative; overflow:hidden; }
+    .teacherCorner {
+      position:absolute; top:14px; right:16px; z-index:2;
+      background:linear-gradient(135deg,#fff7ed,#eff6ff);
+      border:1px solid #bfdbfe; color:#1e3a8a; border-radius:999px;
+      padding:8px 12px; font-weight:950; font-size:14px;
+      box-shadow:0 8px 18px rgba(15,23,42,.08);
+    }
+    .usePreview {
+      min-height:330px; background:linear-gradient(135deg,#eff6ff,#fff7ed);
+      position:relative; overflow:hidden;
+    }
+    .usePreview h2, .usagePanel h3 { margin:0 0 12px; }
+    .usageCards { display:grid; gap:10px; }
+    .usageCard {
+      display:grid; grid-template-columns:42px 1fr; gap:10px; align-items:start;
+      background:#fff; border:1px solid rgba(30,64,175,.15); border-radius:18px;
+      padding:12px; box-shadow:0 8px 18px rgba(15,23,42,.06);
+    }
+    .usageIcon { width:42px; height:42px; display:grid; place-items:center; border-radius:15px; background:#eef2ff; font-size:22px; }
+    .usageCard b { color:#1d4ed8; }
+    .usageCard p { margin:3px 0 0; color:#475569; line-height:1.4; font-weight:700; }
+    .usagePanel {
+      background:linear-gradient(180deg,#ffffff,#f8fbff); border:2px solid #dbeafe;
+      border-radius:22px; padding:14px; margin:0 0 14px;
+    }
+    .heroTitle { font-size:46px; line-height:1.02; margin:4px 0 12px; letter-spacing:-1.2px; }
+    .rainbowText {
+      background:linear-gradient(135deg,#2563eb,#9333ea,#f97316);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .lead { color:#475569; font-size:18px; line-height:1.55; margin:0 0 16px; }
+    .badgeRow { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+    .badge { background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; padding:8px 12px; border-radius:999px; font-weight:850; }
+    .badge.orange { background:#fff7ed; color:#c2410c; border-color:#fed7aa; }
+    .badge.green { background:#ecfdf5; color:#047857; border-color:#bbf7d0; }
+    .setupGrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    label { display:block; font-weight:900; color:#334155; margin:8px 0 6px; }
+    input, select {
+      width:100%; border:2px solid #dbeafe; background:#fff; border-radius:16px;
+      padding:12px 14px; outline:none; transition:.15s ease;
+    }
+    input:focus, select:focus { border-color:#60a5fa; box-shadow:0 0 0 4px rgba(96,165,250,.22); }
+    .teamInputs { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
+    .actionRow { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; align-items:center; }
+    .mascot {
+      min-height:330px; display:grid; place-items:center; text-align:center; position:relative; overflow:hidden;
+      background:linear-gradient(135deg,#eef2ff,#fff7ed);
+    }
+    .mascot .big { font-size:112px; filter:drop-shadow(0 18px 12px rgba(15,23,42,.16)); animation:bob 2.4s ease-in-out infinite; }
+    @keyframes bob { 0%,100% { transform:translateY(0) rotate(-2deg); } 50% { transform:translateY(-12px) rotate(2deg); } }
+    .mascot h2 { margin:8px 0 0; font-size:28px; }
+    .roundGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:18px; }
+    .roundCard {
+      background:#fff; border:2px solid transparent; border-radius:22px; padding:18px; cursor:pointer;
+      box-shadow:0 12px 28px rgba(15,23,42,.1); transition:.18s ease; min-height:170px;
+    }
+    .roundCard:hover { transform:translateY(-4px) rotate(-.5deg); border-color:#93c5fd; }
+    .roundIcon { font-size:42px; }
+    .roundCard h3 { margin:8px 0 6px; font-size:19px; }
+    .roundCard p { margin:0; color:#64748b; line-height:1.35; }
+    .theoryWrap { margin-top:22px; display:grid; grid-template-columns:.85fr 1.15fr; gap:18px; }
+    .bookList { display:grid; gap:10px; }
+    .ruleItem {
+      display:flex; gap:12px; background:#fff; border:1px solid var(--line); border-radius:18px; padding:14px;
+    }
+    .ruleItem b { color:#1d4ed8; }
+    .formula {
+      background:#0f172a; color:#e0f2fe; border-radius:20px; padding:16px; font-family:Consolas, monospace;
+      font-size:17px; line-height:1.7; overflow:auto; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+    }
+
+    /* ===== BẢN SỬA LÝ THUYẾT: chia rõ To be / V thường ===== */
+    .detailedTheory { grid-template-columns:.78fr 1.22fr; align-items:start; }
+    .theoryIntro { margin:0 0 12px; color:#475569; line-height:1.5; font-weight:700; }
+    .quickRuleGrid { display:grid; gap:10px; margin:14px 0; }
+    .quickRule {
+      display:flex; gap:10px; align-items:flex-start; background:#fff; border:1px solid var(--line);
+      border-radius:16px; padding:12px; line-height:1.38;
+    }
+    .quickRule .emoji { width:30px; height:30px; border-radius:10px; display:grid; place-items:center; background:#eff6ff; flex:0 0 auto; }
+    .quickRule b { color:#1d4ed8; }
+    .formulaTitle { margin:8px 0 8px; font-size:17px; color:#172554; }
+    .formula.smallFormula { font-size:15px; line-height:1.65; padding:14px; }
+    .structureGrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px; }
+    .structureBlock {
+      background:linear-gradient(180deg,#ffffff,#f8fbff); border:2px solid #dbeafe;
+      border-radius:22px; padding:16px; box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .structureBlock h3 { margin:0 0 8px; font-size:21px; }
+    .beBlock h3 { color:#7c2d12; }
+    .verbBlock h3 { color:#1d4ed8; }
+    .miniHint { margin:0 0 12px; color:#475569; font-weight:750; line-height:1.45; }
+    .patternRows { display:grid; gap:9px; }
+    .patternRow {
+      display:grid; grid-template-columns:82px 1fr; gap:10px; align-items:start;
+      background:#fff; border:1px solid rgba(30,64,175,.14); border-radius:15px; padding:10px;
+    }
+    .patternTag {
+      border-radius:999px; padding:6px 8px; text-align:center; font-weight:950; font-size:13px;
+      color:#fff; white-space:nowrap;
+    }
+    .patternTag.plus { background:#16a34a; }
+    .patternTag.minus { background:#dc2626; }
+    .patternTag.ask { background:#2563eb; }
+    .patternTag.wh { background:#7c3aed; }
+    .patternText { font-weight:900; color:#0f172a; line-height:1.45; }
+    .patternText small { display:block; color:#64748b; font-weight:750; margin-top:3px; }
+    .exampleBox {
+      margin-top:12px; background:#fff7ed; border:1px solid #fed7aa; color:#7c2d12;
+      border-radius:16px; padding:11px 12px; line-height:1.5; font-weight:750;
+    }
+    .ruleStrip { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; }
+    .ruleMini {
+      background:#f8fafc; border:1px solid var(--line); border-radius:16px; padding:11px;
+      line-height:1.38; font-weight:760;
+    }
+    .ruleMini b { color:#1d4ed8; }
+    .decisionBox { margin-top:12px; display:grid; gap:10px; }
+    .decisionCard {
+      background:#ffffff; border:1px solid rgba(30,64,175,.15); border-radius:16px; padding:12px;
+      box-shadow:0 8px 18px rgba(15,23,42,.05); line-height:1.45;
+    }
+    .decisionCard h4 { margin:0 0 8px; color:#172554; font-size:15.5px; }
+    .decisionGrid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .miniTable { width:100%; border-collapse:separate; border-spacing:0 7px; font-weight:760; }
+    .miniTable td { background:#f8fafc; padding:9px 10px; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; }
+    .miniTable td:first-child { border-left:1px solid #e2e8f0; border-radius:12px 0 0 12px; color:#1d4ed8; font-weight:950; width:42%; }
+    .miniTable td:last-child { border-right:1px solid #e2e8f0; border-radius:0 12px 12px 0; }
+    .tipLine { background:#fff7ed; border:1px dashed #fb923c; color:#7c2d12; border-radius:14px; padding:9px 10px; font-weight:850; }
+    .badGood { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .bad, .good { border-radius:14px; padding:9px; font-weight:850; }
+    .bad { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
+    .good { background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; }
+    @media (max-width:720px) { .decisionGrid, .badGood { grid-template-columns:1fr; } }
+    .freqPanel {
+      margin-top:14px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:18px;
+      padding:13px; line-height:1.5; font-weight:760; color:#14532d;
+    }
+    .freqPanel b { color:#166534; }
+    @media (max-width:980px) {
+      .structureGrid, .ruleStrip { grid-template-columns:1fr; }
+      .detailedTheory { grid-template-columns:1fr; }
+    }
+
+    .gameShell { margin-top:22px; display:grid; grid-template-columns:280px 1fr; gap:18px; }
+    .scorePanel { position:sticky; top:100px; align-self:start; }
+    .scoreList { display:grid; gap:10px; margin-top:12px; }
+    .teamScore {
+      display:flex; justify-content:space-between; align-items:center; gap:8px;
+      background:#fff; border:1px solid var(--line); padding:12px; border-radius:16px; font-weight:900;
+    }
+    .teamScore.activeTeam { background:#eff6ff; border-color:#60a5fa; box-shadow:0 0 0 4px rgba(96,165,250,.14); }
+    .progressBox { margin-top:14px; }
+    .progressText { display:flex; justify-content:space-between; color:#475569; font-weight:900; margin-bottom:8px; }
+    .bar { height:14px; background:#e2e8f0; border-radius:999px; overflow:hidden; }
+    .bar span { display:block; height:100%; width:0%; background:linear-gradient(90deg,#22c55e,#2563eb,#9333ea); transition:.35s ease; }
+    .questionCard {
+      min-height:560px; display:flex; flex-direction:column; gap:14px; position:relative; overflow:hidden;
+    }
+    .questionTop { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; }
+    .roundBadge { background:#fef3c7; color:#92400e; border:1px solid #fde68a; border-radius:999px; padding:8px 12px; font-weight:950; }
+    .skillBadge { background:#ecfeff; color:#0e7490; border:1px solid #a5f3fc; border-radius:999px; padding:8px 12px; font-weight:950; }
+    .questionText {
+      font-size:31px; line-height:1.25; font-weight:950; padding:20px; border-radius:22px;
+      background:linear-gradient(135deg,#eff6ff,#fff7ed); border:1px solid #dbeafe;
+    }
+    .optionGrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .option {
+      min-height:72px; border:2px solid #dbeafe; background:#fff; color:var(--ink); border-radius:20px;
+      padding:16px; cursor:pointer; font-size:20px; font-weight:900; text-align:left; box-shadow:0 8px 18px rgba(15,23,42,.08);
+      transition:.14s ease;
+    }
+    .option:hover { transform:translateY(-2px); border-color:#60a5fa; }
+    .option.correct { background:#dcfce7; border-color:#22c55e; color:#166534; }
+    .option.wrong { background:#fee2e2; border-color:#ef4444; color:#991b1b; }
+    .option:disabled { cursor:not-allowed; opacity:.85; }
+    .buildArea { display:grid; gap:12px; }
+    .wordBank, .answerBank {
+      min-height:86px; background:#f8fafc; border:2px dashed #bfdbfe; border-radius:20px; padding:12px;
+      display:flex; flex-wrap:wrap; gap:10px; align-content:flex-start;
+    }
+    .wordBtn {
+      border:0; background:#fff; color:#172554; border-radius:16px; padding:12px 14px; font-weight:950;
+      box-shadow:0 8px 16px rgba(15,23,42,.1); cursor:pointer; border:1px solid #dbeafe;
+    }
+    .wordBtn.used { opacity:.35; text-decoration:line-through; cursor:not-allowed; }
+    .answerBank .wordBtn { background:#e0f2fe; }
+    .feedback {
+      display:none; border-radius:20px; padding:16px; font-weight:800; line-height:1.45;
+    }
+    .feedback.show { display:block; }
+    .feedback.good { background:#dcfce7; border:1px solid #86efac; color:#14532d; }
+    .feedback.bad { background:#fee2e2; border:1px solid #fca5a5; color:#7f1d1d; }
+    .feedback .ans { display:block; margin-top:8px; color:#0f172a; }
+    .bottomControls { margin-top:auto; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .practiceGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:18px; }
+    .practiceCard {
+      background:#fff; border:1px solid var(--line); border-radius:22px; padding:18px; box-shadow:0 10px 25px rgba(15,23,42,.08);
+    }
+    .practiceCard h3 { margin:4px 0 8px; }
+    .summaryStats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:18px; }
+    .stat { background:#fff; border:1px solid var(--line); border-radius:20px; padding:16px; box-shadow:0 10px 25px rgba(15,23,42,.08); }
+    .stat .num { font-size:34px; font-weight:1000; color:#1d4ed8; }
+    table { width:100%; border-collapse:separate; border-spacing:0 10px; }
+    th { text-align:left; color:#475569; }
+    td, th { padding:10px 12px; }
+    tbody tr { background:#fff; box-shadow:0 8px 18px rgba(15,23,42,.06); }
+    tbody td:first-child { border-radius:14px 0 0 14px; }
+    tbody td:last-child { border-radius:0 14px 14px 0; }
+    .hidden { display:none !important; }
+    .canvasConfetti { position:fixed; inset:0; z-index:50; pointer-events:none; }
+    .tiny { font-size:13px; color:#64748b; }
+    .footerNote { text-align:center; color:#64748b; margin:28px 0 4px; font-weight:700; }
+    @media (max-width: 940px) {
+      .topbar { position:relative; top:0; align-items:flex-start; flex-direction:column; }
+      .brand { min-width:0; }
+      .hero, .theoryWrap, .gameShell { grid-template-columns:1fr; }
+      .roundGrid, .practiceGrid, .summaryStats { grid-template-columns:1fr 1fr; }
+      .scorePanel { position:relative; top:0; }
+      .heroTitle { font-size:36px; }
+    }
+    @media (max-width: 620px) {
+      .app { padding:10px; }
+      .card { padding:16px; }
+      .optionGrid, .setupGrid, .teamInputs, .roundGrid, .practiceGrid, .summaryStats { grid-template-columns:1fr; }
+      .questionText { font-size:24px; }
+      .option { font-size:18px; }
+      .sideActions { flex-wrap:wrap; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti" class="canvasConfetti"></canvas>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">🚀</div>
+        <div>
+          <h1>Present Simple Quest</h1>
+          <small>Game học thì hiện tại đơn - Grade 5</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <button id="navHome" class="active" onclick="showScreen('home')">🏠 Bắt đầu</button>
+        <button id="navTheory" onclick="showScreen('theory')">📘 Học lý thuyết</button>
+        <button id="navGame" onclick="showScreen('rounds')">🎮 Chơi game</button>
+        <button id="navSummary" onclick="showScreen('summary')">🏆 Tổng kết</button>
+      </nav>
+      <div class="sideActions">
+        <div id="highScorePill" class="highscore">⭐ Best: 0</div>
+        <button class="ghost" onclick="toggleLang()">VI/EN</button>
+        <button class="ghost" onclick="toggleFullScreen()">⛶</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="home" class="screen active">
+        <div class="hero">
+          <div class="card introCard">
+            <div class="teacherCorner">Teacher: Tuyet Chinh</div>
+            <div class="badgeRow">
+              <span class="badge">6 vòng chơi</span>
+              <span class="badge orange">84 câu hỏi</span>
+              <span class="badge green">Offline 100%</span>
+            </div>
+            <h2 class="heroTitle"><span class="rainbowText">Present Simple</span><br/>Grammar Adventure</h2>
+            <p class="lead">
+              Học sinh mở cửa lý thuyết, đánh quái <b>am/is/are</b>, nâng cấp động từ <b>s/es</b>,
+              vượt bẫy <b>don’t/doesn’t</b>, chiến đấu với <b>Do/Does</b> và xây câu thật chuẩn.
+            </p>
+
+            <div class="setupGrid">
+              <div>
+                <label for="teamCount">Số học sinh/đội chơi</label>
+                <select id="teamCount" onchange="renderTeamInputs()">
+                  <option value="1">1 cá nhân/đội</option>
+                  <option value="2">2 đội</option>
+                  <option value="3">3 đội</option>
+                  <option value="4">4 đội</option>
+                </select>
+              </div>
+              <div>
+                <label for="questionLimit">Số câu mỗi lượt</label>
+                <select id="questionLimit">
+                  <option value="12">12 câu nhanh</option>
+                  <option value="24">24 câu tiêu chuẩn</option>
+                  <option value="36">36 câu dài</option>
+                  <option value="84">Toàn bộ 84 câu</option>
+                </select>
+              </div>
+            </div>
+            <div id="teamInputs" class="teamInputs"></div>
+            <div class="actionRow">
+              <button class="ghost" onclick="showScreen('theory')">📘 Học lý thuyết trước</button>
+              <button class="primary" onclick="startGame('all')">🚀 Bắt đầu chơi</button>
+              <button class="danger" onclick="resetHighScore()">🗑 Reset Best Score</button>
+            </div>
+            <p class="tiny">Mẹo dạy lớp: chia 2–4 đội, mỗi đội trả lời luân phiên. Đúng +10 điểm, sai hiện giải thích ngay.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="theory" class="screen">
+        <div class="theoryWrap detailedTheory">
+          <div class="card">
+            <h2>📘 Mini Grammar Book</h2>
+            <p class="theoryIntro">Bản tóm tắt dễ nhớ về <b>Present Simple - Thì hiện tại đơn</b>. Trước khi chơi, học sinh cần nhớ 4 cách dùng và 2 nhóm cấu trúc chính.</p>
+
+            <div class="usagePanel">
+              <h3>🎯 4 cách dùng của thì hiện tại đơn</h3>
+              <div class="usageCards">
+                <div class="usageCard"><span class="usageIcon">🔁</span><div><b>1. Habits / Daily routines - Thói quen hằng ngày</b><p>Dùng cho việc lặp lại thường xuyên. Ví dụ: <b>He brushes his teeth twice a day.</b></p></div></div>
+                <div class="usageCard"><span class="usageIcon">❤️</span><div><b>2. Feelings / Wishes - Sở thích, cảm xúc, mong muốn</b><p>Dùng với like, love, want... Ví dụ: <b>They like apples.</b> / <b>She wants to eat.</b></p></div></div>
+                <div class="usageCard"><span class="usageIcon">🌍</span><div><b>3. General truths - Sự thật hiển nhiên</b><p>Dùng cho sự thật luôn đúng. Ví dụ: <b>Water boils at 100 degrees.</b></p></div></div>
+                <div class="usageCard"><span class="usageIcon">🕘</span><div><b>4. Timetable / Schedule - Thời gian biểu, lịch trình</b><p>Dùng cho lịch trình cố định. Ví dụ: <b>The train leaves at 8 p.m.</b></p></div></div>
+              </div>
+            </div>
+
+            <div class="actionRow">
+              <button class="primary" onclick="showScreen('rounds')">🎮 Chọn vòng chơi</button>
+              <button class="ghost" onclick="startGame('all')">🚀 Chơi toàn bộ</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>🧩 Bảng cấu trúc Present Simple</h2>
+            <div class="structureGrid">
+              <div class="structureBlock beBlock">
+                <h3>🧍 A. Câu với động từ TO BE</h3>
+                <p class="miniHint">Dùng khi sau chủ ngữ là: tính từ, danh từ, nơi chốn, trạng thái. Ví dụ: happy, tall, student, at school.</p>
+                <div class="patternRows">
+                  <div class="patternRow">
+                    <span class="patternTag plus">(+)</span>
+                    <div class="patternText">S + am/is/are + O.<small>I am happy. / She is tall. / They are students.</small></div>
+                  </div>
+                  <div class="patternRow">
+                    <span class="patternTag minus">(-)</span>
+                    <div class="patternText">S + am/is/are + not + O.<small>He is not small. / We are not late.</small></div>
+                  </div>
+                  <div class="patternRow">
+                    <span class="patternTag ask">(?)</span>
+                    <div class="patternText">Am/Is/Are + S + O?<small>Is she beautiful? / Are they at school?</small></div>
+                  </div>
+                  <div class="patternRow">
+                    <span class="patternTag wh">Wh?</span>
+                    <div class="patternText">Wh + am/is/are + S?<small>Where is he? / Who are they?</small></div>
+                  </div>
+                </div>
+                <div class="exampleBox"><b>Mẹo nhớ:</b> I → am, He/She/It → is, You/We/They → are.</div>
+              </div>
+
+              <div class="structureBlock verbBlock">
+                <h3>⚡ B. Câu với động từ thường</h3>
+                <p class="miniHint">Dùng khi trong câu có <b>hành động</b>: go, play, study, watch, brush, drink, like, help, wear, talk...</p>
+                <div class="patternRows">
+                  <div class="patternRow">
+                    <span class="patternTag plus">(+)</span>
+                    <div class="patternText">S + V / V(s/es) + O.<small>I play football. / She watches TV.</small></div>
+                  </div>
+                  <div class="patternRow">
+                    <span class="patternTag minus">(-)</span>
+                    <div class="patternText">S + don’t/doesn’t + V nguyên thể + O.<small>We don’t play tennis. / Jack doesn’t fly to America.</small></div>
+                  </div>
+                  <div class="patternRow">
+                    <span class="patternTag ask">(?)</span>
+                    <div class="patternText">Do/Does + S + V nguyên thể + O?<small>Do you drink coffee? / Does Mary use a computer?</small></div>
+                  </div>
+                  <div class="patternRow">
+                    <span class="patternTag wh">Wh?</span>
+                    <div class="patternText">Wh + do/does + S + V nguyên thể?<small>Where does he live? / How do they go to school?</small></div>
+                  </div>
+                </div>
+
+                <div class="decisionBox">
+                  <div class="decisionCard">
+                    <h4>1️⃣ Khi nào dùng V, khi nào thêm S/ES?</h4>
+                    <table class="miniTable">
+                      <tr><td>I / You / We / They / số nhiều</td><td>Dùng <b>V nguyên thể</b>: I play, They watch.</td></tr>
+                      <tr><td>He / She / It / tên 1 người / số ít</td><td>Câu <b>khẳng định</b> phải dùng <b>V(s/es)</b>: She plays, Mary watches.</td></tr>
+                    </table>
+                  </div>
+
+                  <div class="decisionCard">
+                    <h4>2️⃣ Khi nào thêm S, khi nào thêm ES?</h4>
+                    <table class="miniTable">
+                      <tr><td>Thêm <b>ES</b></td><td>V kết thúc bằng <b>o, ch, x, sh, z, s, ss</b>: go → goes, watch → watches, fix → fixes, wash → washes, kiss → kisses.</td></tr>
+                      <tr><td>Đổi <b>Y → IES</b></td><td><b>Phụ âm + y</b>: study → studies, try → tries.</td></tr>
+                      <tr><td>Thêm <b>S</b></td><td>Các động từ còn lại: play → plays, come → comes, drink → drinks, wear → wears, talk → talks.</td></tr>
+                    </table>
+                    <div class="tipLine">Chú ý: <b>play</b> là nguyên âm + y nên không đổi y: play → plays.</div>
+                  </div>
+
+                  <div class="decisionCard">
+                    <h4>3️⃣ Khi nào dùng DO, khi nào dùng DOES?</h4>
+                    <div class="decisionGrid">
+                      <div class="ruleMini"><b>Dùng DO / DON’T</b><br/>với <b>I, you, we, they, số nhiều</b>.<br/>Do you like apples?<br/>They don’t watch TV.</div>
+                      <div class="ruleMini"><b>Dùng DOES / DOESN’T</b><br/>với <b>he, she, it, số ít</b>.<br/>Does she like apples?<br/>He doesn’t watch TV.</div>
+                    </div>
+                    <div class="tipLine" style="margin-top:9px;">Cực quan trọng: Đã có <b>Does/Doesn’t</b> thì động từ phía sau <b>không thêm s/es</b>.</div>
+                  </div>
+
+                  <div class="decisionCard">
+                    <h4>4️⃣ Lỗi sai học sinh hay mắc</h4>
+                    <div class="badGood">
+                      <div class="bad">❌ She doesn’t <b>watches</b> TV.</div>
+                      <div class="good">✅ She doesn’t <b>watch</b> TV.</div>
+                      <div class="bad">❌ Does he <b>plays</b> football?</div>
+                      <div class="good">✅ Does he <b>play</b> football?</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ruleStrip">
+              <div class="ruleMini"><b>Thêm ES:</b><br/>o, ch, x, sh, z, s, ss → es<br/>go → goes, watch → watches</div>
+              <div class="ruleMini"><b>Đổi Y → IES:</b><br/>phụ âm + y → ies<br/>study → studies, try → tries</div>
+              <div class="ruleMini"><b>Thêm S:</b><br/>các động từ còn lại → s<br/>play → plays, come → comes</div>
+            </div>
+
+            <div class="freqPanel">
+              <b>Trạng từ tần suất:</b> đứng trước động từ thường: <i>She often plays football.</i> · đứng sau to be: <i>He is sometimes late.</i> · trong phủ định có thể đứng giữa don’t/doesn’t và V: <i>She doesn’t often go swimming.</i>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="rounds" class="screen">
+        <div class="card">
+          <h2>🎮 Chọn vòng chơi</h2>
+          <div class="actionRow">
+            <button class="primary" onclick="startGame('all')">🚀 Chơi toàn bộ</button>
+            <button class="ghost" onclick="shuffleAll()">🔀 Đảo câu hỏi</button>
+          </div>
+          <div id="roundGrid" class="roundGrid"></div>
+        </div>
+      </section>
+
+      <section id="game" class="screen">
+        <div class="gameShell">
+          <aside class="card scorePanel">
+            <h2>🏅 Bảng điểm</h2>
+            <div id="scoreList" class="scoreList"></div>
+            <div class="progressBox">
+              <div class="progressText"><span id="progressLabel">Câu 1/12</span><span id="percentLabel">0%</span></div>
+              <div class="bar"><span id="progressBar"></span></div>
+            </div>
+            <div class="actionRow">
+              <button class="ghost" onclick="showScreen('rounds')">⬅ Về vòng chơi</button>
+            </div>
+          </aside>
+          <div class="card questionCard">
+            <div class="questionTop">
+              <span id="roundBadge" class="roundBadge">Vòng 1</span>
+              <span id="skillBadge" class="skillBadge">Usage</span>
+            </div>
+            <div id="questionText" class="questionText">Question</div>
+            <div id="questionBody"></div>
+            <div id="feedback" class="feedback"></div>
+            <div class="bottomControls">
+              <button class="ghost" onclick="speakCurrentQuestion()">🔊 Đọc câu hỏi</button>
+              <button id="nextBtn" class="primary hidden" onclick="nextQuestion()">Câu tiếp theo ➜</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="summary" class="screen">
+        <div class="card">
+          <h2>🏆 Tổng kết kết quả</h2>
+          <p id="summaryLead" class="lead">Chưa có lượt chơi nào. Hãy bắt đầu game để xem thống kê.</p>
+          <div id="summaryStats" class="summaryStats"></div>
+          <div id="mistakeArea"></div>
+          <div class="actionRow">
+            <button class="ghost" onclick="startGame('all')">🔁 Chơi lại toàn bộ</button>
+            <button class="ghost" onclick="showScreen('theory')">📘 Xem lại lý thuyết</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <p class="footerNote">Made for classroom teaching • Offline HTML/CSS/JavaScript • Present Simple Tense</p>
+  </div>
+
+  <script>
+    /***********************
+     * PRESENT SIMPLE QUEST
+     * 1 file HTML offline - không dùng thư viện ngoài
+     ***********************/
+    const QUESTION_BANK = [
+  {
+    "round": 1,
+    "roundName": "Grammar Door – Mở cửa lý thuyết",
+    "type": "mc",
+    "prompt": "Present Simple thường dùng để nói về điều gì?",
+    "choices": [
+      "Một hành động đang diễn ra ngay bây giờ",
+      "Thói quen hằng ngày",
+      "Một việc đã kết thúc trong quá khứ",
+      "Một việc đang xảy ra lúc 7 giờ hôm qua"
+    ],
+    "answer": "Thói quen hằng ngày",
+    "explain": "Present Simple dùng để nói về habits/daily routines: thói quen hoặc việc lặp lại hằng ngày.",
+    "skill": "Usage"
+  },
+  {
+    "round": 1,
+    "roundName": "Grammar Door – Mở cửa lý thuyết",
+    "type": "mc",
+    "prompt": "Câu nào nói về thói quen hằng ngày?",
+    "choices": [
+      "He is sleeping now.",
+      "They go to school every day.",
+      "She watched TV yesterday.",
+      "I am eating lunch now."
+    ],
+    "answer": "They go to school every day.",
+    "explain": "Dấu hiệu every day cho biết đây là thói quen lặp lại, dùng hiện tại đơn.",
+    "skill": "Usage"
+  },
+  {
+    "round": 1,
+    "roundName": "Grammar Door – Mở cửa lý thuyết",
+    "type": "mc",
+    "prompt": "Câu nào nói về sở thích/cảm xúc ở hiện tại?",
+    "choices": [
+      "I like apples.",
+      "I am running now.",
+      "I went to school yesterday.",
+      "She was happy last week."
+    ],
+    "answer": "I like apples.",
+    "explain": "Like là động từ chỉ sở thích/cảm xúc, thường dùng thì hiện tại đơn.",
+    "skill": "Usage"
+  },
+  {
+    "round": 1,
+    "roundName": "Grammar Door – Mở cửa lý thuyết",
+    "type": "mc",
+    "prompt": "Câu nào là sự thật hiển nhiên?",
+    "choices": [
+      "Water boils at 100 degrees.",
+      "I am playing football now.",
+      "He cooked dinner yesterday.",
+      "They were at home last night."
+    ],
+    "answer": "Water boils at 100 degrees.",
+    "explain": "Sự thật khoa học/hiển nhiên dùng Present Simple.",
+    "skill": "Usage"
+  },
+  {
+    "round": 1,
+    "roundName": "Grammar Door – Mở cửa lý thuyết",
+    "type": "mc",
+    "prompt": "Câu nào nói về thời gian biểu/lịch trình?",
+    "choices": [
+      "The train leaves at 8 p.m.",
+      "The train is leaving now.",
+      "The train left yesterday.",
+      "The train was late yesterday."
+    ],
+    "answer": "The train leaves at 8 p.m.",
+    "explain": "Lịch trình cố định như tàu, xe, trận đấu có thể dùng Present Simple.",
+    "skill": "Usage"
+  },
+  {
+    "round": 1,
+    "roundName": "Grammar Door – Mở cửa lý thuyết",
+    "type": "mc",
+    "prompt": "Từ nào là dấu hiệu thường gặp của Present Simple?",
+    "choices": [
+      "now",
+      "at the moment",
+      "every morning",
+      "yesterday"
+    ],
+    "answer": "every morning",
+    "explain": "Every morning là trạng từ chỉ việc lặp lại, rất hay đi với Present Simple.",
+    "skill": "Time expressions"
+  },
+  {
+    "round": 1,
+    "roundName": "Grammar Door – Mở cửa lý thuyết",
+    "type": "mc",
+    "prompt": "Trong Present Simple, với to be, He/She/It đi với từ nào?",
+    "choices": [
+      "am",
+      "is",
+      "are",
+      "do"
+    ],
+    "answer": "is",
+    "explain": "He/She/It là chủ ngữ số ít nên đi với is.",
+    "skill": "To be"
+  },
+  {
+    "round": 1,
+    "roundName": "Grammar Door – Mở cửa lý thuyết",
+    "type": "mc",
+    "prompt": "Trong Present Simple, với động từ thường, He/She/It dùng dạng nào?",
+    "choices": [
+      "V nguyên thể",
+      "V-ing",
+      "V2",
+      "V(s/es)"
+    ],
+    "answer": "V(s/es)",
+    "explain": "He/She/It + động từ thường phải thêm s/es ở câu khẳng định.",
+    "skill": "s/es"
+  },
+  {
+    "round": 1,
+    "roundName": "Grammar Door – Mở cửa lý thuyết",
+    "type": "mc",
+    "prompt": "Công thức phủ định với I/You/We/They là gì?",
+    "choices": [
+      "S + doesn’t + V",
+      "S + don’t + V",
+      "S + isn’t + V",
+      "S + aren’t + V"
+    ],
+    "answer": "S + don’t + V",
+    "explain": "I/You/We/They dùng don’t + động từ nguyên thể.",
+    "skill": "Negative"
+  },
+  {
+    "round": 1,
+    "roundName": "Grammar Door – Mở cửa lý thuyết",
+    "type": "mc",
+    "prompt": "Công thức phủ định với He/She/It là gì?",
+    "choices": [
+      "S + don’t + V",
+      "S + doesn’t + V",
+      "S + am not + V",
+      "S + are not + V"
+    ],
+    "answer": "S + doesn’t + V",
+    "explain": "He/She/It dùng doesn’t + động từ nguyên thể.",
+    "skill": "Negative"
+  },
+  {
+    "round": 1,
+    "roundName": "Grammar Door – Mở cửa lý thuyết",
+    "type": "mc",
+    "prompt": "Công thức câu hỏi Yes/No với động từ thường và She là gì?",
+    "choices": [
+      "Do she + V?",
+      "Does she + V?",
+      "Is she + V?",
+      "Are she + V?"
+    ],
+    "answer": "Does she + V?",
+    "explain": "She là số ít nên câu hỏi động từ thường dùng Does + she + V nguyên thể.",
+    "skill": "Do/Does"
+  },
+  {
+    "round": 1,
+    "roundName": "Grammar Door – Mở cửa lý thuyết",
+    "type": "mc",
+    "prompt": "Trạng từ tần suất often thường đứng ở đâu trong câu có động từ thường?",
+    "choices": [
+      "Sau chủ ngữ, trước động từ thường",
+      "Cuối câu luôn luôn",
+      "Trước chủ ngữ",
+      "Sau dấu chấm"
+    ],
+    "answer": "Sau chủ ngữ, trước động từ thường",
+    "explain": "Ví dụ: She often watches TV. Often đứng trước động từ thường watches.",
+    "skill": "Frequency adverbs"
+  },
+  {
+    "round": 1,
+    "roundName": "Grammar Door – Mở cửa lý thuyết",
+    "type": "mc",
+    "prompt": "Trạng từ tần suất often đứng ở đâu trong câu có to be?",
+    "choices": [
+      "Trước to be",
+      "Sau to be",
+      "Cuối câu bắt buộc",
+      "Trước dấu hỏi"
+    ],
+    "answer": "Sau to be",
+    "explain": "Ví dụ: He is often late. Trạng từ tần suất đứng sau am/is/are.",
+    "skill": "Frequency adverbs"
+  },
+  {
+    "round": 1,
+    "roundName": "Grammar Door – Mở cửa lý thuyết",
+    "type": "mc",
+    "prompt": "Câu nào đúng với Present Simple?",
+    "choices": [
+      "She watches TV every evening.",
+      "She watch TV every evening.",
+      "She watching TV every evening.",
+      "She watched TV every evening."
+    ],
+    "answer": "She watches TV every evening.",
+    "explain": "She là số ít nên động từ watch phải thêm es: watches.",
+    "skill": "s/es"
+  },
+  {
+    "round": 2,
+    "roundName": "Be Monster – Đánh quái To be",
+    "type": "mc",
+    "prompt": "I ___ happy.",
+    "choices": [
+      "am",
+      "is",
+      "are",
+      "do"
+    ],
+    "answer": "am",
+    "explain": "I luôn đi với am.",
+    "skill": "To be"
+  },
+  {
+    "round": 2,
+    "roundName": "Be Monster – Đánh quái To be",
+    "type": "mc",
+    "prompt": "She ___ tall.",
+    "choices": [
+      "am",
+      "is",
+      "are",
+      "does"
+    ],
+    "answer": "is",
+    "explain": "She là ngôi thứ ba số ít nên đi với is.",
+    "skill": "To be"
+  },
+  {
+    "round": 2,
+    "roundName": "Be Monster – Đánh quái To be",
+    "type": "mc",
+    "prompt": "They ___ students.",
+    "choices": [
+      "am",
+      "is",
+      "are",
+      "does"
+    ],
+    "answer": "are",
+    "explain": "They là số nhiều nên đi với are.",
+    "skill": "To be"
+  },
+  {
+    "round": 2,
+    "roundName": "Be Monster – Đánh quái To be",
+    "type": "mc",
+    "prompt": "We ___ not late.",
+    "choices": [
+      "am",
+      "is",
+      "are",
+      "does"
+    ],
+    "answer": "are",
+    "explain": "We đi với are. Câu phủ định: We are not late.",
+    "skill": "To be negative"
+  },
+  {
+    "round": 2,
+    "roundName": "Be Monster – Đánh quái To be",
+    "type": "mc",
+    "prompt": "He ___ not small.",
+    "choices": [
+      "am",
+      "is",
+      "are",
+      "do"
+    ],
+    "answer": "is",
+    "explain": "He đi với is. Câu phủ định: He is not small.",
+    "skill": "To be negative"
+  },
+  {
+    "round": 2,
+    "roundName": "Be Monster – Đánh quái To be",
+    "type": "mc",
+    "prompt": "You ___ my friend.",
+    "choices": [
+      "am",
+      "is",
+      "are",
+      "does"
+    ],
+    "answer": "are",
+    "explain": "You đi với are.",
+    "skill": "To be"
+  },
+  {
+    "round": 2,
+    "roundName": "Be Monster – Đánh quái To be",
+    "type": "mc",
+    "prompt": "It ___ a dog.",
+    "choices": [
+      "am",
+      "is",
+      "are",
+      "do"
+    ],
+    "answer": "is",
+    "explain": "It đi với is.",
+    "skill": "To be"
+  },
+  {
+    "round": 2,
+    "roundName": "Be Monster – Đánh quái To be",
+    "type": "mc",
+    "prompt": "Mary and Peter ___ at school.",
+    "choices": [
+      "am",
+      "is",
+      "are",
+      "does"
+    ],
+    "answer": "are",
+    "explain": "Mary and Peter là hai người, số nhiều, nên dùng are.",
+    "skill": "To be"
+  },
+  {
+    "round": 2,
+    "roundName": "Be Monster – Đánh quái To be",
+    "type": "mc",
+    "prompt": "My mother ___ a teacher.",
+    "choices": [
+      "am",
+      "is",
+      "are",
+      "do"
+    ],
+    "answer": "is",
+    "explain": "My mother = she, nên dùng is.",
+    "skill": "To be"
+  },
+  {
+    "round": 2,
+    "roundName": "Be Monster – Đánh quái To be",
+    "type": "mc",
+    "prompt": "The boys ___ not in the classroom.",
+    "choices": [
+      "am",
+      "is",
+      "are",
+      "does"
+    ],
+    "answer": "are",
+    "explain": "The boys là số nhiều nên dùng are not.",
+    "skill": "To be negative"
+  },
+  {
+    "round": 2,
+    "roundName": "Be Monster – Đánh quái To be",
+    "type": "mc",
+    "prompt": "___ she beautiful?",
+    "choices": [
+      "Am",
+      "Is",
+      "Are",
+      "Do"
+    ],
+    "answer": "Is",
+    "explain": "Câu hỏi với she dùng Is + she + ...?",
+    "skill": "To be question"
+  },
+  {
+    "round": 2,
+    "roundName": "Be Monster – Đánh quái To be",
+    "type": "mc",
+    "prompt": "___ they at school?",
+    "choices": [
+      "Am",
+      "Is",
+      "Are",
+      "Does"
+    ],
+    "answer": "Are",
+    "explain": "Câu hỏi với they dùng Are + they + ...?",
+    "skill": "To be question"
+  },
+  {
+    "round": 2,
+    "roundName": "Be Monster – Đánh quái To be",
+    "type": "mc",
+    "prompt": "___ I small?",
+    "choices": [
+      "Am",
+      "Is",
+      "Are",
+      "Do"
+    ],
+    "answer": "Am",
+    "explain": "Câu hỏi với I dùng Am + I + ...?",
+    "skill": "To be question"
+  },
+  {
+    "round": 2,
+    "roundName": "Be Monster – Đánh quái To be",
+    "type": "mc",
+    "prompt": "___ your father happy?",
+    "choices": [
+      "Am",
+      "Is",
+      "Are",
+      "Do"
+    ],
+    "answer": "Is",
+    "explain": "Your father = he, nên dùng Is.",
+    "skill": "To be question"
+  },
+  {
+    "round": 3,
+    "roundName": "Verb Power – Nâng cấp động từ",
+    "type": "mc",
+    "prompt": "I ___ to school every day.",
+    "choices": [
+      "go",
+      "goes",
+      "going",
+      "goed"
+    ],
+    "answer": "go",
+    "explain": "I dùng động từ nguyên thể: I go.",
+    "skill": "s/es"
+  },
+  {
+    "round": 3,
+    "roundName": "Verb Power – Nâng cấp động từ",
+    "type": "mc",
+    "prompt": "She ___ TV every evening.",
+    "choices": [
+      "watch",
+      "watches",
+      "watchs",
+      "watching"
+    ],
+    "answer": "watches",
+    "explain": "She là số ít; watch kết thúc bằng ch nên thêm es: watches.",
+    "skill": "s/es"
+  },
+  {
+    "round": 3,
+    "roundName": "Verb Power – Nâng cấp động từ",
+    "type": "mc",
+    "prompt": "He ___ his teeth every morning.",
+    "choices": [
+      "brush",
+      "brushes",
+      "brushs",
+      "brushing"
+    ],
+    "answer": "brushes",
+    "explain": "He là số ít; brush kết thúc bằng sh nên thêm es: brushes.",
+    "skill": "s/es"
+  },
+  {
+    "round": 3,
+    "roundName": "Verb Power – Nâng cấp động từ",
+    "type": "mc",
+    "prompt": "They ___ English on Thursday.",
+    "choices": [
+      "study",
+      "studies",
+      "studys",
+      "studying"
+    ],
+    "answer": "study",
+    "explain": "They là số nhiều nên dùng động từ nguyên thể: study.",
+    "skill": "s/es"
+  },
+  {
+    "round": 3,
+    "roundName": "Verb Power – Nâng cấp động từ",
+    "type": "mc",
+    "prompt": "David ___ at night.",
+    "choices": [
+      "study",
+      "studies",
+      "studys",
+      "studying"
+    ],
+    "answer": "studies",
+    "explain": "David = he; study kết thúc phụ âm + y nên đổi y thành i, thêm es: studies.",
+    "skill": "s/es"
+  },
+  {
+    "round": 3,
+    "roundName": "Verb Power – Nâng cấp động từ",
+    "type": "mc",
+    "prompt": "My mother ___ breakfast.",
+    "choices": [
+      "cook",
+      "cooks",
+      "cookes",
+      "cooking"
+    ],
+    "answer": "cooks",
+    "explain": "My mother = she; cook không thuộc nhóm thêm es đặc biệt nên thêm s.",
+    "skill": "s/es"
+  },
+  {
+    "round": 3,
+    "roundName": "Verb Power – Nâng cấp động từ",
+    "type": "mc",
+    "prompt": "The dog ___ water.",
+    "choices": [
+      "drink",
+      "drinks",
+      "drinkes",
+      "drinking"
+    ],
+    "answer": "drinks",
+    "explain": "The dog = it, nên drink thêm s: drinks.",
+    "skill": "s/es"
+  },
+  {
+    "round": 3,
+    "roundName": "Verb Power – Nâng cấp động từ",
+    "type": "mc",
+    "prompt": "We ___ football after school.",
+    "choices": [
+      "play",
+      "plays",
+      "plaies",
+      "playing"
+    ],
+    "answer": "play",
+    "explain": "We dùng động từ nguyên thể: play.",
+    "skill": "s/es"
+  },
+  {
+    "round": 3,
+    "roundName": "Verb Power – Nâng cấp động từ",
+    "type": "mc",
+    "prompt": "Mary ___ tennis every day.",
+    "choices": [
+      "play",
+      "plays",
+      "plaies",
+      "playing"
+    ],
+    "answer": "plays",
+    "explain": "Mary = she; play có nguyên âm + y nên chỉ thêm s: plays.",
+    "skill": "s/es"
+  },
+  {
+    "round": 3,
+    "roundName": "Verb Power – Nâng cấp động từ",
+    "type": "mc",
+    "prompt": "He ___ his homework every day.",
+    "choices": [
+      "do",
+      "does",
+      "dos",
+      "doing"
+    ],
+    "answer": "does",
+    "explain": "He là số ít; do kết thúc bằng o nên thêm es: does.",
+    "skill": "s/es"
+  },
+  {
+    "round": 3,
+    "roundName": "Verb Power – Nâng cấp động từ",
+    "type": "mc",
+    "prompt": "Doctors ___ sick people.",
+    "choices": [
+      "help",
+      "helps",
+      "helpes",
+      "helping"
+    ],
+    "answer": "help",
+    "explain": "Doctors là số nhiều nên dùng help.",
+    "skill": "s/es"
+  },
+  {
+    "round": 3,
+    "roundName": "Verb Power – Nâng cấp động từ",
+    "type": "mc",
+    "prompt": "A doctor ___ a white coat.",
+    "choices": [
+      "wear",
+      "wears",
+      "weares",
+      "wearing"
+    ],
+    "answer": "wears",
+    "explain": "A doctor là số ít nên wear thêm s: wears.",
+    "skill": "s/es"
+  },
+  {
+    "round": 3,
+    "roundName": "Verb Power – Nâng cấp động từ",
+    "type": "mc",
+    "prompt": "She ___ apples.",
+    "choices": [
+      "like",
+      "likes",
+      "likees",
+      "liking"
+    ],
+    "answer": "likes",
+    "explain": "She là số ít nên like thêm s: likes.",
+    "skill": "s/es"
+  },
+  {
+    "round": 3,
+    "roundName": "Verb Power – Nâng cấp động từ",
+    "type": "mc",
+    "prompt": "Jack ___ the box.",
+    "choices": [
+      "fix",
+      "fixes",
+      "fixs",
+      "fixing"
+    ],
+    "answer": "fixes",
+    "explain": "Fix kết thúc bằng x nên thêm es: fixes.",
+    "skill": "s/es"
+  },
+  {
+    "round": 4,
+    "roundName": "Don’t / Doesn’t Trap – Bẫy phủ định",
+    "type": "mc",
+    "prompt": "She eats a sandwich. Chọn câu phủ định đúng.",
+    "choices": [
+      "She doesn’t eat a sandwich.",
+      "She don’t eat a sandwich.",
+      "She doesn’t eats a sandwich.",
+      "She isn’t eat a sandwich."
+    ],
+    "answer": "She doesn’t eat a sandwich.",
+    "explain": "She = số ít dùng doesn’t; sau doesn’t động từ về nguyên thể eat.",
+    "skill": "Negative"
+  },
+  {
+    "round": 4,
+    "roundName": "Don’t / Doesn’t Trap – Bẫy phủ định",
+    "type": "mc",
+    "prompt": "We play tennis. Chọn câu phủ định đúng.",
+    "choices": [
+      "We doesn’t play tennis.",
+      "We don’t play tennis.",
+      "We don’t plays tennis.",
+      "We aren’t play tennis."
+    ],
+    "answer": "We don’t play tennis.",
+    "explain": "We dùng don’t + V nguyên thể.",
+    "skill": "Negative"
+  },
+  {
+    "round": 4,
+    "roundName": "Don’t / Doesn’t Trap – Bẫy phủ định",
+    "type": "mc",
+    "prompt": "Jack flies to America. Chọn câu phủ định đúng.",
+    "choices": [
+      "Jack doesn’t fly to America.",
+      "Jack doesn’t flies to America.",
+      "Jack don’t fly to America.",
+      "Jack isn’t fly to America."
+    ],
+    "answer": "Jack doesn’t fly to America.",
+    "explain": "Jack = he dùng doesn’t; flies trở về fly.",
+    "skill": "Negative"
+  },
+  {
+    "round": 4,
+    "roundName": "Don’t / Doesn’t Trap – Bẫy phủ định",
+    "type": "mc",
+    "prompt": "They watch films every day. Chọn câu phủ định đúng.",
+    "choices": [
+      "They don’t watch films every day.",
+      "They doesn’t watch films every day.",
+      "They don’t watches films every day.",
+      "They aren’t watch films every day."
+    ],
+    "answer": "They don’t watch films every day.",
+    "explain": "They dùng don’t + V nguyên thể watch.",
+    "skill": "Negative"
+  },
+  {
+    "round": 4,
+    "roundName": "Don’t / Doesn’t Trap – Bẫy phủ định",
+    "type": "mc",
+    "prompt": "He drinks water. Chọn câu phủ định đúng.",
+    "choices": [
+      "He doesn’t drinks water.",
+      "He don’t drink water.",
+      "He doesn’t drink water.",
+      "He isn’t drink water."
+    ],
+    "answer": "He doesn’t drink water.",
+    "explain": "He dùng doesn’t; sau doesn’t dùng drink nguyên thể.",
+    "skill": "Negative"
+  },
+  {
+    "round": 4,
+    "roundName": "Don’t / Doesn’t Trap – Bẫy phủ định",
+    "type": "mc",
+    "prompt": "I listen to music every day. Chọn câu phủ định đúng.",
+    "choices": [
+      "I doesn’t listen to music every day.",
+      "I don’t listen to music every day.",
+      "I don’t listens to music every day.",
+      "I am not listen to music every day."
+    ],
+    "answer": "I don’t listen to music every day.",
+    "explain": "I dùng don’t + V nguyên thể.",
+    "skill": "Negative"
+  },
+  {
+    "round": 4,
+    "roundName": "Don’t / Doesn’t Trap – Bẫy phủ định",
+    "type": "mc",
+    "prompt": "My pets like vegetables. Chọn câu phủ định đúng.",
+    "choices": [
+      "My pets don’t like vegetables.",
+      "My pets doesn’t like vegetables.",
+      "My pets don’t likes vegetables.",
+      "My pets aren’t like vegetables."
+    ],
+    "answer": "My pets don’t like vegetables.",
+    "explain": "My pets là số nhiều nên dùng don’t + like.",
+    "skill": "Negative"
+  },
+  {
+    "round": 4,
+    "roundName": "Don’t / Doesn’t Trap – Bẫy phủ định",
+    "type": "mc",
+    "prompt": "A doctor wears a white coat. Chọn câu phủ định đúng.",
+    "choices": [
+      "A doctor doesn’t wears a white coat.",
+      "A doctor doesn’t wear a white coat.",
+      "A doctor don’t wear a white coat.",
+      "A doctor isn’t wear a white coat."
+    ],
+    "answer": "A doctor doesn’t wear a white coat.",
+    "explain": "A doctor là số ít nên dùng doesn’t; wears về wear.",
+    "skill": "Negative"
+  },
+  {
+    "round": 4,
+    "roundName": "Don’t / Doesn’t Trap – Bẫy phủ định",
+    "type": "mc",
+    "prompt": "Câu nào sai?",
+    "choices": [
+      "She doesn’t eat pizza.",
+      "He doesn’t fly to Australia.",
+      "They don’t watch cartoons.",
+      "Mary doesn’t likes apples."
+    ],
+    "answer": "Mary doesn’t likes apples.",
+    "explain": "Sau doesn’t, động từ phải về nguyên thể: Mary doesn’t like apples.",
+    "skill": "Error correction"
+  },
+  {
+    "round": 4,
+    "roundName": "Don’t / Doesn’t Trap – Bẫy phủ định",
+    "type": "mc",
+    "prompt": "Sửa lỗi: She doesn’t eats pizza.",
+    "choices": [
+      "She doesn’t eat pizza.",
+      "She don’t eat pizza.",
+      "She isn’t eats pizza.",
+      "She doesn’t ate pizza."
+    ],
+    "answer": "She doesn’t eat pizza.",
+    "explain": "Sau doesn’t không thêm s/es nữa.",
+    "skill": "Error correction"
+  },
+  {
+    "round": 4,
+    "roundName": "Don’t / Doesn’t Trap – Bẫy phủ định",
+    "type": "mc",
+    "prompt": "Sửa lỗi: He don’t play tennis.",
+    "choices": [
+      "He doesn’t play tennis.",
+      "He don’t plays tennis.",
+      "He isn’t play tennis.",
+      "He doesn’t plays tennis."
+    ],
+    "answer": "He doesn’t play tennis.",
+    "explain": "He là số ít nên dùng doesn’t.",
+    "skill": "Error correction"
+  },
+  {
+    "round": 4,
+    "roundName": "Don’t / Doesn’t Trap – Bẫy phủ định",
+    "type": "mc",
+    "prompt": "Sửa lỗi: They doesn’t go to school.",
+    "choices": [
+      "They don’t go to school.",
+      "They doesn’t goes to school.",
+      "They aren’t go to school.",
+      "They don’t goes to school."
+    ],
+    "answer": "They don’t go to school.",
+    "explain": "They là số nhiều nên dùng don’t.",
+    "skill": "Error correction"
+  },
+  {
+    "round": 4,
+    "roundName": "Don’t / Doesn’t Trap – Bẫy phủ định",
+    "type": "mc",
+    "prompt": "The elephant drinks water. Chọn câu phủ định đúng.",
+    "choices": [
+      "The elephant doesn’t drink water.",
+      "The elephant don’t drink water.",
+      "The elephant doesn’t drinks water.",
+      "The elephant isn’t drink water."
+    ],
+    "answer": "The elephant doesn’t drink water.",
+    "explain": "The elephant = it, dùng doesn’t + drink.",
+    "skill": "Negative"
+  },
+  {
+    "round": 4,
+    "roundName": "Don’t / Doesn’t Trap – Bẫy phủ định",
+    "type": "mc",
+    "prompt": "You make a cake every morning. Chọn câu phủ định đúng.",
+    "choices": [
+      "You doesn’t make a cake every morning.",
+      "You don’t make a cake every morning.",
+      "You don’t makes a cake every morning.",
+      "You aren’t make a cake every morning."
+    ],
+    "answer": "You don’t make a cake every morning.",
+    "explain": "You dùng don’t + V nguyên thể.",
+    "skill": "Negative"
+  },
+  {
+    "round": 5,
+    "roundName": "Do / Does Battle – Trận chiến câu hỏi",
+    "type": "mc",
+    "prompt": "___ you drink coffee?",
+    "choices": [
+      "Do",
+      "Does",
+      "Is",
+      "Are"
+    ],
+    "answer": "Do",
+    "explain": "You dùng Do trong câu hỏi động từ thường.",
+    "skill": "Do/Does"
+  },
+  {
+    "round": 5,
+    "roundName": "Do / Does Battle – Trận chiến câu hỏi",
+    "type": "mc",
+    "prompt": "___ he play tennis?",
+    "choices": [
+      "Do",
+      "Does",
+      "Is",
+      "Are"
+    ],
+    "answer": "Does",
+    "explain": "He dùng Does + V nguyên thể.",
+    "skill": "Do/Does"
+  },
+  {
+    "round": 5,
+    "roundName": "Do / Does Battle – Trận chiến câu hỏi",
+    "type": "mc",
+    "prompt": "___ they cook every day?",
+    "choices": [
+      "Do",
+      "Does",
+      "Is",
+      "Are"
+    ],
+    "answer": "Do",
+    "explain": "They là số nhiều nên dùng Do.",
+    "skill": "Do/Does"
+  },
+  {
+    "round": 5,
+    "roundName": "Do / Does Battle – Trận chiến câu hỏi",
+    "type": "mc",
+    "prompt": "___ she sing at school?",
+    "choices": [
+      "Do",
+      "Does",
+      "Is",
+      "Are"
+    ],
+    "answer": "Does",
+    "explain": "She dùng Does.",
+    "skill": "Do/Does"
+  },
+  {
+    "round": 5,
+    "roundName": "Do / Does Battle – Trận chiến câu hỏi",
+    "type": "mc",
+    "prompt": "___ Mary use computer?",
+    "choices": [
+      "Do",
+      "Does",
+      "Is",
+      "Are"
+    ],
+    "answer": "Does",
+    "explain": "Mary = she, dùng Does.",
+    "skill": "Do/Does"
+  },
+  {
+    "round": 5,
+    "roundName": "Do / Does Battle – Trận chiến câu hỏi",
+    "type": "mc",
+    "prompt": "___ the students wear uniform?",
+    "choices": [
+      "Do",
+      "Does",
+      "Is",
+      "Are"
+    ],
+    "answer": "Do",
+    "explain": "The students là số nhiều nên dùng Do.",
+    "skill": "Do/Does"
+  },
+  {
+    "round": 5,
+    "roundName": "Do / Does Battle – Trận chiến câu hỏi",
+    "type": "mc",
+    "prompt": "___ your father drink tea?",
+    "choices": [
+      "Do",
+      "Does",
+      "Is",
+      "Are"
+    ],
+    "answer": "Does",
+    "explain": "Your father = he, dùng Does.",
+    "skill": "Do/Does"
+  },
+  {
+    "round": 5,
+    "roundName": "Do / Does Battle – Trận chiến câu hỏi",
+    "type": "mc",
+    "prompt": "___ the girls watch TV?",
+    "choices": [
+      "Do",
+      "Does",
+      "Is",
+      "Are"
+    ],
+    "answer": "Do",
+    "explain": "The girls là số nhiều nên dùng Do.",
+    "skill": "Do/Does"
+  },
+  {
+    "round": 5,
+    "roundName": "Do / Does Battle – Trận chiến câu hỏi",
+    "type": "mc",
+    "prompt": "___ it drink water?",
+    "choices": [
+      "Do",
+      "Does",
+      "Is",
+      "Are"
+    ],
+    "answer": "Does",
+    "explain": "It dùng Does.",
+    "skill": "Do/Does"
+  },
+  {
+    "round": 5,
+    "roundName": "Do / Does Battle – Trận chiến câu hỏi",
+    "type": "mc",
+    "prompt": "___ David go to school?",
+    "choices": [
+      "Do",
+      "Does",
+      "Is",
+      "Are"
+    ],
+    "answer": "Does",
+    "explain": "David = he, dùng Does + go.",
+    "skill": "Do/Does"
+  },
+  {
+    "round": 5,
+    "roundName": "Do / Does Battle – Trận chiến câu hỏi",
+    "type": "mc",
+    "prompt": "Do you like apples? Chọn câu trả lời ngắn đúng.",
+    "choices": [
+      "Yes, I do.",
+      "Yes, I does.",
+      "Yes, I am.",
+      "Yes, I like."
+    ],
+    "answer": "Yes, I do.",
+    "explain": "Câu hỏi bắt đầu bằng Do thì trả lời Yes, I do / No, I don’t.",
+    "skill": "Short answers"
+  },
+  {
+    "round": 5,
+    "roundName": "Do / Does Battle – Trận chiến câu hỏi",
+    "type": "mc",
+    "prompt": "Does she play football? Chọn câu trả lời ngắn đúng.",
+    "choices": [
+      "Yes, she do.",
+      "Yes, she does.",
+      "Yes, she is.",
+      "Yes, she plays."
+    ],
+    "answer": "Yes, she does.",
+    "explain": "Câu hỏi bắt đầu bằng Does thì trả lời Yes, she does / No, she doesn’t.",
+    "skill": "Short answers"
+  },
+  {
+    "round": 5,
+    "roundName": "Do / Does Battle – Trận chiến câu hỏi",
+    "type": "mc",
+    "prompt": "Where ___ he work?",
+    "choices": [
+      "do",
+      "does",
+      "is",
+      "are"
+    ],
+    "answer": "does",
+    "explain": "Wh-question với he: Where does he work?",
+    "skill": "Wh-question"
+  },
+  {
+    "round": 5,
+    "roundName": "Do / Does Battle – Trận chiến câu hỏi",
+    "type": "mc",
+    "prompt": "What ___ you like?",
+    "choices": [
+      "do",
+      "does",
+      "is",
+      "are"
+    ],
+    "answer": "do",
+    "explain": "Wh-question với you: What do you like?",
+    "skill": "Wh-question"
+  },
+  {
+    "round": 6,
+    "roundName": "Sentence Builder – Xây câu",
+    "type": "build",
+    "prompt": "Sắp xếp thành câu đúng.",
+    "choices": [],
+    "answer": "Peter often does his homework in the morning.",
+    "explain": "Often đứng trước động từ thường does.",
+    "skill": "Word order",
+    "words": [
+      "Peter",
+      "often",
+      "does",
+      "his homework",
+      "in the morning."
+    ]
+  },
+  {
+    "round": 6,
+    "roundName": "Sentence Builder – Xây câu",
+    "type": "build",
+    "prompt": "Sắp xếp thành câu đúng.",
+    "choices": [],
+    "answer": "She doesn’t often go swimming on Sunday.",
+    "explain": "Trong câu phủ định, often có thể đứng giữa doesn’t và động từ go.",
+    "skill": "Word order",
+    "words": [
+      "She",
+      "doesn’t",
+      "often",
+      "go",
+      "swimming",
+      "on Sunday."
+    ]
+  },
+  {
+    "round": 6,
+    "roundName": "Sentence Builder – Xây câu",
+    "type": "build",
+    "prompt": "Sắp xếp thành câu đúng.",
+    "choices": [],
+    "answer": "Where do you often go on Sundays?",
+    "explain": "Wh-question: Where + do + you + often + V?",
+    "skill": "Wh-question",
+    "words": [
+      "Where",
+      "do",
+      "you",
+      "often",
+      "go",
+      "on Sundays?"
+    ]
+  },
+  {
+    "round": 6,
+    "roundName": "Sentence Builder – Xây câu",
+    "type": "build",
+    "prompt": "Sắp xếp thành câu đúng.",
+    "choices": [],
+    "answer": "My grandfather is at home in the evening.",
+    "explain": "Câu với to be: S + is + nơi chốn + thời gian.",
+    "skill": "Word order",
+    "words": [
+      "My grandfather",
+      "is",
+      "at home",
+      "in the evening."
+    ]
+  },
+  {
+    "round": 6,
+    "roundName": "Sentence Builder – Xây câu",
+    "type": "build",
+    "prompt": "Sắp xếp thành câu đúng.",
+    "choices": [],
+    "answer": "They usually get up early in the morning.",
+    "explain": "Usually đứng trước động từ thường get up.",
+    "skill": "Frequency adverbs",
+    "words": [
+      "They",
+      "usually",
+      "get up",
+      "early",
+      "in the morning."
+    ]
+  },
+  {
+    "round": 6,
+    "roundName": "Sentence Builder – Xây câu",
+    "type": "build",
+    "prompt": "Sắp xếp thành câu đúng.",
+    "choices": [],
+    "answer": "He is sometimes late for school.",
+    "explain": "Với to be, trạng từ tần suất đứng sau is.",
+    "skill": "Frequency adverbs",
+    "words": [
+      "He",
+      "is",
+      "sometimes",
+      "late",
+      "for school."
+    ]
+  },
+  {
+    "round": 6,
+    "roundName": "Sentence Builder – Xây câu",
+    "type": "build",
+    "prompt": "Sắp xếp thành câu đúng.",
+    "choices": [],
+    "answer": "Mary always brushes her teeth every morning.",
+    "explain": "Mary = she nên brushes; always đứng trước brushes.",
+    "skill": "s/es",
+    "words": [
+      "Mary",
+      "always",
+      "brushes",
+      "her teeth",
+      "every morning."
+    ]
+  },
+  {
+    "round": 6,
+    "roundName": "Sentence Builder – Xây câu",
+    "type": "build",
+    "prompt": "Sắp xếp thành câu đúng.",
+    "choices": [],
+    "answer": "We don’t usually watch TV at night.",
+    "explain": "Sau don’t dùng watch nguyên thể; usually đứng sau don’t.",
+    "skill": "Negative",
+    "words": [
+      "We",
+      "don’t",
+      "usually",
+      "watch",
+      "TV",
+      "at night."
+    ]
+  },
+  {
+    "round": 6,
+    "roundName": "Sentence Builder – Xây câu",
+    "type": "build",
+    "prompt": "Sắp xếp thành câu đúng.",
+    "choices": [],
+    "answer": "Does she like apples?",
+    "explain": "Câu hỏi với she: Does + she + V nguyên thể?",
+    "skill": "Do/Does",
+    "words": [
+      "Does",
+      "she",
+      "like",
+      "apples?"
+    ]
+  },
+  {
+    "round": 6,
+    "roundName": "Sentence Builder – Xây câu",
+    "type": "build",
+    "prompt": "Sắp xếp thành câu đúng.",
+    "choices": [],
+    "answer": "Do the boys play football after school?",
+    "explain": "The boys là số nhiều nên dùng Do.",
+    "skill": "Do/Does",
+    "words": [
+      "Do",
+      "the boys",
+      "play",
+      "football",
+      "after school?"
+    ]
+  },
+  {
+    "round": 6,
+    "roundName": "Sentence Builder – Xây câu",
+    "type": "build",
+    "prompt": "Sắp xếp thành câu đúng.",
+    "choices": [],
+    "answer": "Where does Alan study Maths?",
+    "explain": "Alan = he nên dùng does; study không thêm s trong câu hỏi.",
+    "skill": "Wh-question",
+    "words": [
+      "Where",
+      "does",
+      "Alan",
+      "study",
+      "Maths?"
+    ]
+  },
+  {
+    "round": 6,
+    "roundName": "Sentence Builder – Xây câu",
+    "type": "build",
+    "prompt": "Sắp xếp thành câu đúng.",
+    "choices": [],
+    "answer": "My mother often cooks breakfast for the family.",
+    "explain": "My mother = she nên cooks; often đứng trước cooks.",
+    "skill": "s/es",
+    "words": [
+      "My mother",
+      "often",
+      "cooks",
+      "breakfast",
+      "for the family."
+    ]
+  },
+  {
+    "round": 6,
+    "roundName": "Sentence Builder – Xây câu",
+    "type": "build",
+    "prompt": "Sắp xếp thành câu đúng.",
+    "choices": [],
+    "answer": "Doctors help sick people.",
+    "explain": "Doctors là số nhiều nên động từ help không thêm s/es.",
+    "skill": "s/es",
+    "words": [
+      "Doctors",
+      "help",
+      "sick people."
+    ]
+  },
+  {
+    "round": 6,
+    "roundName": "Sentence Builder – Xây câu",
+    "type": "build",
+    "prompt": "Sắp xếp thành câu đúng.",
+    "choices": [],
+    "answer": "The train leaves at 8 p.m.",
+    "explain": "Lịch trình cố định dùng Present Simple; train = it nên leaves.",
+    "skill": "Usage",
+    "words": [
+      "The train",
+      "leaves",
+      "at 8 p.m."
+    ]
+  }
+];
+
+    const ROUND_INFO = [
+      { id:1, icon:"🚪", title:"Grammar Door", desc:"Mở cửa lý thuyết: cách dùng Present Simple." },
+      { id:2, icon:"👾", title:"Be Monster", desc:"Đánh quái am / is / are." },
+      { id:3, icon:"⚡", title:"Verb Power", desc:"Nâng cấp V / Vs / es." },
+      { id:4, icon:"🪤", title:"Don’t / Doesn’t Trap", desc:"Vượt bẫy phủ định." },
+      { id:5, icon:"⚔️", title:"Do / Does Battle", desc:"Chiến đấu với câu hỏi." },
+      { id:6, icon:"🏗️", title:"Sentence Builder", desc:"Xây câu đúng thứ tự." }
+    ];
+
+    const SKILL_LABELS = [
+      "Usage","To be","To be negative","To be question","s/es","Negative",
+      "Error correction","Do/Does","Short answers","Wh-question","Frequency adverbs","Word order","Time expressions"
+    ];
+
+    const UI = {
+      vi: {
+        next: "Câu tiếp theo ➜",
+        finish: "Xem tổng kết 🏆",
+        correct: "Chính xác! Tuyệt vời!",
+        wrong: "Chưa đúng rồi!",
+        answer: "Đáp án đúng:",
+        explain: "Giải thích:",
+        check: "Kiểm tra",
+        reset: "Làm lại",
+        question: "Câu",
+        teamTurn: "Lượt trả lời",
+        best: "Best",
+        play: "Chơi",
+        practice: "Luyện"
+      },
+      en: {
+        next: "Next question ➜",
+        finish: "See summary 🏆",
+        correct: "Correct! Great job!",
+        wrong: "Not correct yet!",
+        answer: "Correct answer:",
+        explain: "Explanation:",
+        check: "Check",
+        reset: "Reset",
+        question: "Question",
+        teamTurn: "Turn",
+        best: "Best",
+        play: "Play",
+        practice: "Practice"
+      }
+    };
+
+    let state = {
+      lang: localStorage.getItem("psq_lang") || "vi",
+      teams: ["Team 1"],
+      scores: [0],
+      currentTeam: 0,
+      activeQuestions: [],
+      qIndex: 0,
+      correct: 0,
+      wrong: 0,
+      mistakes: {},
+      history: [],
+      selectedWords: [],
+      currentWordOrder: [],
+      currentMode: "all",
+      lastWeakest: null,
+      answered: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function t(key) { return UI[state.lang][key] || key; }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      $(id).classList.add("active");
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      const map = { home:"navHome", theory:"navTheory", rounds:"navGame", game:"navGame", summary:"navSummary" };
+      if (map[id] && $(map[id])) $(map[id]).classList.add("active");
+      if (id === "summary") renderSummary();
+      window.scrollTo({ top:0, behavior:"smooth" });
+    }
+
+    function renderTeamInputs() {
+      const count = Number($("teamCount").value || 1);
+      const box = $("teamInputs");
+      box.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const div = document.createElement("div");
+        div.innerHTML = `<label>Team ${i+1}</label><input id="teamName${i}" value="Team ${i+1}" />`;
+        box.appendChild(div);
+      }
+    }
+
+    function gatherTeams() {
+      const count = Number($("teamCount").value || 1);
+      const teams = [];
+      for (let i = 0; i < count; i++) {
+        const name = ($("teamName" + i)?.value || `Team ${i+1}`).trim();
+        teams.push(name || `Team ${i+1}`);
+      }
+      state.teams = teams;
+      state.scores = teams.map(() => 0);
+      state.currentTeam = 0;
+    }
+
+    function getLimit() {
+      return Number($("questionLimit")?.value || 12);
+    }
+
+    function startGame(mode="all") {
+      gatherTeams();
+      let pool = [];
+      if (mode === "all") {
+        pool = QUESTION_BANK;
+      } else if (typeof mode === "number") {
+        pool = QUESTION_BANK.filter(q => q.round === mode);
+      } else {
+        pool = QUESTION_BANK.filter(q => q.skill === mode);
+      }
+      const limit = Math.min(getLimit(), pool.length);
+      state.activeQuestions = shuffle(pool).slice(0, limit);
+      state.qIndex = 0;
+      state.correct = 0;
+      state.wrong = 0;
+      state.mistakes = {};
+      state.history = [];
+      state.currentMode = mode;
+      state.answered = false;
+      state.selectedWords = [];
+      showScreen("game");
+      renderScoreboard();
+      renderQuestion();
+    }
+
+    function renderRounds() {
+      const grid = $("roundGrid");
+      grid.innerHTML = "";
+      ROUND_INFO.forEach(r => {
+        const count = QUESTION_BANK.filter(q => q.round === r.id).length;
+        const div = document.createElement("div");
+        div.className = "roundCard";
+        div.onclick = () => startGame(r.id);
+        div.innerHTML = `
+          <div class="roundIcon">${r.icon}</div>
+          <h3>Vòng ${r.id}: ${r.title}</h3>
+          <p>${r.desc}</p>
+          <div class="badgeRow"><span class="badge">${count} câu</span><span class="badge orange">${t("play")}</span></div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function renderPractice() {
+      // Phần luyện tập đã được bỏ theo yêu cầu.
+      return;
+    }
+
+    function renderScoreboard() {
+      const list = $("scoreList");
+      list.innerHTML = "";
+      state.teams.forEach((team, idx) => {
+        const div = document.createElement("div");
+        div.className = "teamScore" + (idx === state.currentTeam ? " activeTeam" : "");
+        div.innerHTML = `<span>${idx === state.currentTeam ? "👉 " : ""}${team}</span><span>${state.scores[idx]}</span>`;
+        list.appendChild(div);
+      });
+    }
+
+    function renderQuestion() {
+      state.answered = false;
+      state.selectedWords = [];
+      const q = state.activeQuestions[state.qIndex];
+      const total = state.activeQuestions.length;
+      const done = state.qIndex;
+      const percent = Math.round((done / total) * 100);
+      $("progressLabel").textContent = `${t("question")} ${state.qIndex + 1}/${total}`;
+      $("percentLabel").textContent = `${percent}%`;
+      $("progressBar").style.width = `${percent}%`;
+      $("roundBadge").textContent = `Vòng ${q.round} • ${q.roundName}`;
+      $("skillBadge").textContent = `${t("teamTurn")}: ${state.teams[state.currentTeam]} • ${q.skill}`;
+      $("questionText").textContent = q.prompt;
+      $("feedback").className = "feedback";
+      $("feedback").innerHTML = "";
+      $("nextBtn").classList.add("hidden");
+      $("nextBtn").textContent = state.qIndex === total - 1 ? t("finish") : t("next");
+      if (q.type === "build") renderBuildQuestion(q);
+      else renderMCQuestion(q);
+      renderScoreboard();
+    }
+
+    function renderMCQuestion(q) {
+      const body = $("questionBody");
+      body.innerHTML = `<div class="optionGrid" id="optionGrid"></div>`;
+      const grid = $("optionGrid");
+      shuffle(q.choices).forEach(choice => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = choice;
+        btn.onclick = () => handleAnswer(choice, btn);
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderBuildQuestion(q) {
+      const body = $("questionBody");
+      state.currentWordOrder = shuffle(q.words.map((w, idx) => ({ id: idx + "_" + w, word: w })));
+      body.innerHTML = `
+        <div class="buildArea">
+          <div>
+            <b>Chọn từng mảnh ghép để xây câu:</b>
+            <div id="wordBank" class="wordBank"></div>
+          </div>
+          <div>
+            <b>Câu của em:</b>
+            <div id="answerBank" class="answerBank"></div>
+          </div>
+          <div class="actionRow">
+            <button class="primary" onclick="checkBuildAnswer()">✅ ${t("check")}</button>
+            <button class="ghost" onclick="resetBuild()">↺ ${t("reset")}</button>
+          </div>
+        </div>
+      `;
+      paintWords();
+    }
+
+    function paintWords() {
+      const q = state.activeQuestions[state.qIndex];
+      const wordBank = $("wordBank");
+      const answerBank = $("answerBank");
+      if (!wordBank || !answerBank) return;
+      wordBank.innerHTML = "";
+      answerBank.innerHTML = "";
+      state.currentWordOrder.forEach(token => {
+        const used = state.selectedWords.some(x => x.id === token.id);
+        const btn = document.createElement("button");
+        btn.className = "wordBtn" + (used ? " used" : "");
+        btn.textContent = token.word;
+        btn.disabled = used || state.answered;
+        btn.onclick = () => {
+          state.selectedWords.push(token);
+          paintWords();
+        };
+        wordBank.appendChild(btn);
+      });
+      state.selectedWords.forEach((token, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "wordBtn";
+        btn.textContent = token.word;
+        btn.disabled = state.answered;
+        btn.onclick = () => {
+          state.selectedWords.splice(idx, 1);
+          paintWords();
+        };
+        answerBank.appendChild(btn);
+      });
+      if (state.selectedWords.length === 0) {
+        answerBank.innerHTML = `<span class="tiny">Bấm các từ phía trên để xếp câu...</span>`;
+      }
+    }
+
+    function resetBuild() {
+      if (state.answered) return;
+      state.selectedWords = [];
+      paintWords();
+      playSound("click");
+    }
+
+    function checkBuildAnswer() {
+      if (state.answered) return;
+      const q = state.activeQuestions[state.qIndex];
+      const userAnswer = state.selectedWords.map(x => x.word).join(" ").trim();
+      handleAnswer(userAnswer, null);
+    }
+
+    function handleAnswer(userAnswer, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+      const q = state.activeQuestions[state.qIndex];
+      const isCorrect = normalize(userAnswer) === normalize(q.answer);
+      if (q.type === "mc") {
+        document.querySelectorAll(".option").forEach(btn => {
+          btn.disabled = true;
+          if (normalize(btn.textContent) === normalize(q.answer)) btn.classList.add("correct");
+          else if (btn === clickedBtn) btn.classList.add("wrong");
+        });
+      }
+      if (q.type === "build") {
+        paintWords();
+      }
+      if (isCorrect) {
+        state.correct++;
+        state.scores[state.currentTeam] += 10;
+        playSound("good");
+      } else {
+        state.wrong++;
+        state.mistakes[q.skill] = (state.mistakes[q.skill] || 0) + 1;
+        playSound("bad");
+      }
+      state.history.push({
+        prompt: q.prompt,
+        userAnswer,
+        answer: q.answer,
+        correct: isCorrect,
+        skill: q.skill,
+        round: q.round
+      });
+      showFeedback(isCorrect, q, userAnswer);
+      $("nextBtn").classList.remove("hidden");
+      renderScoreboard();
+    }
+
+    function normalize(s) {
+      return String(s || "")
+        .replace(/[’]/g, "'")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
+    function showFeedback(isCorrect, q, userAnswer) {
+      const fb = $("feedback");
+      fb.className = "feedback show " + (isCorrect ? "good" : "bad");
+      fb.innerHTML = `
+        <div>${isCorrect ? "✅ " + t("correct") : "❌ " + t("wrong")}</div>
+        <span class="ans"><b>${t("answer")}</b> ${q.answer}</span>
+        <span class="ans"><b>${t("explain")}</b> ${q.explain}</span>
+      `;
+    }
+
+    function nextQuestion() {
+      if (state.qIndex >= state.activeQuestions.length - 1) {
+        finishGame();
+        return;
+      }
+      state.qIndex++;
+      state.currentTeam = (state.currentTeam + 1) % state.teams.length;
+      renderQuestion();
+    }
+
+    function finishGame() {
+      $("progressBar").style.width = "100%";
+      $("percentLabel").textContent = "100%";
+      const totalScore = state.scores.reduce((a,b)=>a+b,0);
+      const best = Number(localStorage.getItem("psq_best") || 0);
+      if (totalScore > best) {
+        localStorage.setItem("psq_best", String(totalScore));
+      }
+      localStorage.setItem("psq_last", JSON.stringify({
+        teams: state.teams, scores: state.scores, correct: state.correct, wrong: state.wrong,
+        mistakes: state.mistakes, history: state.history, date: new Date().toISOString()
+      }));
+      updateHighScore();
+      launchConfetti();
+      showScreen("summary");
+    }
+
+    function renderSummary() {
+      const last = state.history.length ? {
+        teams: state.teams, scores: state.scores, correct: state.correct, wrong: state.wrong,
+        mistakes: state.mistakes, history: state.history
+      } : JSON.parse(localStorage.getItem("psq_last") || "null");
+
+      const stats = $("summaryStats");
+      const mistakeArea = $("mistakeArea");
+      const weakBtn = $("weakBtn");
+      stats.innerHTML = "";
+      mistakeArea.innerHTML = "";
+      if (weakBtn) weakBtn.classList.add("hidden");
+
+      if (!last) {
+        $("summaryLead").textContent = "Chưa có lượt chơi nào. Hãy bắt đầu game để xem thống kê.";
+        return;
+      }
+      const total = last.correct + last.wrong;
+      const accuracy = total ? Math.round(last.correct / total * 100) : 0;
+      const topScore = Math.max(...last.scores);
+      const winner = last.teams[last.scores.indexOf(topScore)];
+      $("summaryLead").innerHTML = `Người/đội thắng: <b>${winner}</b>. Độ chính xác: <b>${accuracy}%</b>.`;
+
+      addStat("✅ Đúng", last.correct);
+      addStat("❌ Sai", last.wrong);
+      addStat("🎯 Chính xác", accuracy + "%");
+      addStat("⭐ Điểm cao nhất", topScore);
+
+      const entries = Object.entries(last.mistakes || {}).sort((a,b)=>b[1]-a[1]);
+      if (entries.length) {
+        state.lastWeakest = entries[0][0];
+        if (weakBtn) weakBtn.classList.remove("hidden");
+        let html = `<h2 style="margin-top:22px">📌 Phần cần ôn lại</h2>
+          <table><thead><tr><th>Kỹ năng</th><th>Số lỗi</th><th>Gợi ý ôn</th></tr></thead><tbody>`;
+        entries.forEach(([skill, count]) => {
+          html += `<tr><td><b>${skill}</b></td><td>${count}</td><td>${suggest(skill)}</td></tr>`;
+        });
+        html += `</tbody></table>`;
+        mistakeArea.innerHTML = html;
+      } else {
+        mistakeArea.innerHTML = `<div class="card" style="margin-top:18px;background:#ecfdf5"><h2>🌟 Quá tốt!</h2><p>Không có lỗi nào trong lượt chơi này. Có thể tăng số câu hoặc chơi toàn bộ 84 câu.</p></div>`;
+      }
+      renderTeamSummary(last);
+    }
+
+    function addStat(label, num) {
+      const div = document.createElement("div");
+      div.className = "stat";
+      div.innerHTML = `<div class="num">${num}</div><div>${label}</div>`;
+      $("summaryStats").appendChild(div);
+    }
+
+    function renderTeamSummary(last) {
+      const area = $("mistakeArea");
+      let html = `<h2 style="margin-top:22px">🏅 Điểm từng đội</h2><table><thead><tr><th>Đội/Học sinh</th><th>Điểm</th></tr></thead><tbody>`;
+      last.teams.forEach((team, i) => {
+        html += `<tr><td><b>${team}</b></td><td>${last.scores[i]}</td></tr>`;
+      });
+      html += `</tbody></table>`;
+      area.insertAdjacentHTML("afterbegin", html);
+    }
+
+    function suggest(skill) {
+      const map = {
+        "Usage":"Ôn lại 4 cách dùng: thói quen, cảm xúc/sở thích, sự thật hiển nhiên, lịch trình.",
+        "To be":"Nhắc bảng: I am; He/She/It is; You/We/They are.",
+        "To be negative":"Ôn am not / isn’t / aren’t.",
+        "To be question":"Ôn đảo am/is/are lên đầu câu hỏi.",
+        "s/es":"Ôn He/She/It + V(s/es), đặc biệt o/ch/x/sh/s/ss và phụ âm + y.",
+        "Negative":"Nhớ don’t/doesn’t + V nguyên thể, không thêm s/es sau doesn’t.",
+        "Error correction":"Cho học sinh tìm lỗi trong câu sai rồi sửa.",
+        "Do/Does":"Ôn Do với I/You/We/They, Does với He/She/It.",
+        "Short answers":"Ôn Yes, I do / No, I don’t / Yes, she does / No, she doesn’t.",
+        "Wh-question":"Ôn Wh + do/does + S + V?",
+        "Frequency adverbs":"Ôn vị trí: trước động từ thường, sau to be.",
+        "Word order":"Luyện xếp câu theo S + trạng từ + V + O + time.",
+        "Time expressions":"Ôn every day, on Mondays, in the morning, at night."
+      };
+      return map[skill] || "Ôn lại lý thuyết và làm thêm câu tương tự.";
+    }
+
+    function playWeakest() {
+      if (!state.lastWeakest) return;
+      startGame(state.lastWeakest);
+    }
+
+    function updateHighScore() {
+      $("highScorePill").textContent = `⭐ ${t("best")}: ${localStorage.getItem("psq_best") || 0}`;
+    }
+
+    function resetHighScore() {
+      if (!confirm("Xóa điểm cao nhất?")) return;
+      localStorage.removeItem("psq_best");
+      updateHighScore();
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === "vi" ? "en" : "vi";
+      localStorage.setItem("psq_lang", state.lang);
+      updateHighScore();
+      $("nextBtn").textContent = state.qIndex === state.activeQuestions.length - 1 ? t("finish") : t("next");
+      renderRounds();
+    }
+
+    function shuffleAll() {
+      launchConfetti(70);
+      renderRounds();
+      playSound("click");
+    }
+
+    function speakCurrentQuestion() {
+      const q = state.activeQuestions[state.qIndex];
+      if (!q || !("speechSynthesis" in window)) return;
+      const utter = new SpeechSynthesisUtterance(q.prompt.replace(/___/g, "blank"));
+      utter.lang = "en-US";
+      utter.rate = 0.82;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utter);
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    // Âm thanh offline bằng Web Audio API
+    function playSound(type) {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+        if (type === "good") {
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + .12);
+          gain.gain.setValueAtTime(.08, now);
+          gain.gain.exponentialRampToValueAtTime(.001, now + .25);
+        } else if (type === "bad") {
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.exponentialRampToValueAtTime(90, now + .18);
+          gain.gain.setValueAtTime(.08, now);
+          gain.gain.exponentialRampToValueAtTime(.001, now + .25);
+        } else {
+          osc.frequency.setValueAtTime(350, now);
+          gain.gain.setValueAtTime(.04, now);
+          gain.gain.exponentialRampToValueAtTime(.001, now + .12);
+        }
+        osc.type = "sine";
+        osc.start(now);
+        osc.stop(now + .3);
+      } catch(e) {}
+    }
+
+    // Pháo hoa canvas
+    function launchConfetti(amount=160) {
+      const canvas = $("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+      const colors = ["#2563eb","#22c55e","#f59e0b","#ef4444","#9333ea","#06b6d4"];
+      const pieces = Array.from({length:amount}, () => ({
+        x: Math.random()*canvas.width,
+        y: -20 - Math.random()*canvas.height*.4,
+        r: 4 + Math.random()*8,
+        c: colors[Math.floor(Math.random()*colors.length)],
+        vx: -2 + Math.random()*4,
+        vy: 2 + Math.random()*5,
+        rot: Math.random()*Math.PI,
+        vr: -.15 + Math.random()*.3
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          p.vy += .035;
+          ctx.save();
+          ctx.translate(p.x,p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*.65);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 190) requestAnimationFrame(draw);
+        else ctx.clearRect(0,0,canvas.width,canvas.height);
+      }
+      draw();
+    }
+
+    // Init
+    renderTeamInputs();
+    renderRounds();
+    updateHighScore();
+  </script>
+</body>
+</html>
